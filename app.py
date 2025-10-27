@@ -63,18 +63,17 @@ def extract_headings(html: str) -> list:
 
 def generate_markdown_outline(headings: list, country_name: str) -> str:
     """Generate Markdown outline from headings."""
-    lines = ["## Contents", ""]
+    lines = ["## Contents", "", f"# {country_name}", ""]
     
-    # Find the main title (usually first H1)
-    main_title_found = False
+    # Add all headings with appropriate markdown formatting
     for heading in headings:
-        if heading['level'] == 1 and not main_title_found:
-            lines.append(f"# {heading['text']}")
-            main_title_found = True
-        else:
-            # Add appropriate number of # based on level
-            md_heading = "#" * (heading['level'] + 1)
-            lines.append(f"{md_heading} {heading['text']}")
+        # Skip H1 headings (already have the country name as title)
+        if heading['level'] == 1:
+            continue
+        
+        # Add appropriate number of # based on level
+        md_heading = "#" * heading['level']
+        lines.append(f"{md_heading} {heading['text']}")
     
     return "\n".join(lines)
 
@@ -125,6 +124,6 @@ def get_outline(country: str = Query(..., description="Name of the country")):
 
 
 if __name__ == "__main__":
-    import uuyicorn
+    import uvicorn
     uvicorn.run(app, host="0.0.0.0", port=8000)
 
